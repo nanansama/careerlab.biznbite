@@ -1,0 +1,1137 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Career Lab Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=DM+Sans:wght@400;500;700&family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* Layout concept: a flat Bauhaus workbook. Thick ink outlines, hard offset shadows, one colour per career ecosystem
+   (blue = Business, purple = Media, yellow = Medicine, navy = Technology). Yellow is reserved for "pro lesson" moments. */
+:root{
+  --bg:#F6F5FB; --card:#FFFFFF; --ink:#14173B; --muted:#565A7E; --soft:#EDEBF7;
+  --edge:#14173B; --shadow-c:#14173B;
+  --f-blue:#2D5BFF; --f-purple:#7640F0; --f-yellow:#FFC62B; --f-navy:#1B2559;
+  --blue-t:#2548D8; --purple-t:#6228D6; --navy-t:#1B2559;
+  --ok:#17794F; --bad:#B3303F;
+  --font-title:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-hand:'Caveat','Segoe Script',cursive;
+  --t:var(--f-purple); --t-ink:#fff; --t-text:var(--purple-t);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101230; --card:#1A1D45; --ink:#EEF0FF; --muted:#A5AAD6; --soft:#252963;
+    --edge:#555CB3; --shadow-c:#070818;
+    --f-navy:#3B4796; --blue-t:#8CA6FF; --purple-t:#B59CFF; --navy-t:#A4AFF2;
+    --ok:#4CC38A; --bad:#FF8494; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101230; --card:#1A1D45; --ink:#EEF0FF; --muted:#A5AAD6; --soft:#252963;
+  --edge:#555CB3; --shadow-c:#070818;
+  --f-navy:#3B4796; --blue-t:#8CA6FF; --purple-t:#B59CFF; --navy-t:#A4AFF2;
+  --ok:#4CC38A; --bad:#FF8494; color-scheme:dark;
+}
+[data-t="biz"]{--t:var(--f-blue);--t-ink:#fff;--t-text:var(--blue-t)}
+[data-t="media"]{--t:var(--f-purple);--t-ink:#fff;--t-text:var(--purple-t)}
+[data-t="med"]{--t:var(--f-yellow);--t-ink:#14173B;--t-text:var(--ink)}
+[data-t="tech"]{--t:var(--f-navy);--t-ink:#fff;--t-text:var(--navy-t)}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+h1,h2,h3,h4{font-family:var(--font-title);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1040px;margin:0 auto}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--purple-t);outline-offset:2px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-family:var(--font-title);font-size:1.3rem;color:var(--blue-t);display:block;line-height:1}
+.brand small{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-top:4px}
+.nav{display:flex;gap:8px;flex-wrap:wrap}
+
+.btn{font:inherit;font-weight:700;border:2px solid var(--edge);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:.6em 1.25em;cursor:pointer;transition:transform .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--f-blue);color:#fff}
+.btn.small{padding:.35em .95em;font-size:.875rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.on{background:var(--soft)}
+
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;background:var(--card);border:2px solid var(--edge);
+  border-radius:28px;box-shadow:6px 6px 0 var(--shadow-c);padding:clamp(20px,4vw,44px);overflow:hidden}
+.hero > *{min-width:0}
+.hero h1{font-size:clamp(2rem,5.4vw,3.5rem);line-height:1.04;margin:.35em 0 .45em}
+.hl{background:linear-gradient(transparent 60%,var(--f-yellow) 60%);padding:0 .1em}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--purple-t)}
+.hand{font-family:var(--font-hand);font-size:1.75rem;color:var(--purple-t);margin-top:10px}
+.heroart{width:100%;max-width:340px;justify-self:center;height:auto}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.heroart{max-width:240px}}
+
+.flash{margin-top:18px;background:var(--f-yellow);color:#14173B;border:2px solid var(--edge);border-radius:14px;padding:10px 14px;font-weight:700}
+.progress{display:flex;align-items:center;gap:12px;margin:26px 0 4px;flex-wrap:wrap}
+.progress .dots{display:flex;gap:6px}
+.progress .dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--edge);background:transparent;display:block}
+.progress .dots i.on{background:var(--t)}
+
+.sims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+@media(max-width:700px){.sims{grid-template-columns:minmax(0,1fr)}}
+.sim-card{background:var(--card);border:2px solid var(--edge);border-radius:22px;box-shadow:5px 5px 0 var(--shadow-c);overflow:hidden;display:flex;flex-direction:column}
+.sim-card .band{background:var(--t);color:var(--t-ink);padding:14px 18px;display:flex;align-items:center;gap:12px;font-family:var(--font-title);font-weight:600;font-size:1.1rem}
+.sim-card .cbody{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.sim-card h3{font-size:1.35rem}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:.75rem;border:1.5px solid var(--edge);border-radius:999px;padding:.1em .7em;color:var(--muted)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;flex-wrap:wrap}
+.meta span{font-size:.85rem;color:var(--muted)}
+.chip{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:.15em .75em;border-radius:99px;border:1.5px solid var(--edge);background:transparent;color:var(--ink)}
+.chip.best{background:var(--f-yellow);color:#14173B}
+.chip.good{background:var(--soft)}
+.chip.you{background:var(--t);color:var(--t-ink)}
+.chip.done{background:var(--ok);border-color:var(--ok);color:#fff}
+[data-theme="dark"] .chip.done,:root:not([data-theme="light"]) .chip.done{color:#08130d}
+.mapcta{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.panel{background:var(--card);border:2px solid var(--edge);border-radius:22px;padding:clamp(18px,3vw,32px);box-shadow:5px 5px 0 var(--shadow-c);display:flex;flex-direction:column;gap:18px}
+.panel > *{min-width:0}
+.simbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.simbar .eco{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-title);font-weight:600;color:var(--t-text)}
+.segs{display:flex;gap:6px}
+.segs i{flex:1;height:8px;border-radius:99px;background:var(--soft);display:block}
+.segs i.on{background:var(--t)}
+.kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--t-text)}
+.panel h2{font-size:clamp(1.6rem,3.6vw,2.2rem)}
+.setting{background:color-mix(in srgb,var(--t) 13%,var(--card));border-radius:14px;padding:14px 16px}
+.setting q{font-style:italic}
+.task{font-weight:700}
+.counter{font-size:.9rem;color:var(--muted)}
+
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.facts{grid-template-columns:minmax(0,1fr)}}
+.fact{border:2px solid var(--edge);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fact .myth{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.fact .tag{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--t-text)}
+
+.clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.clues{grid-template-columns:minmax(0,1fr)}}
+.clue{font:inherit;color:inherit;text-align:left;border:2px solid var(--edge);border-radius:16px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column;gap:4px}
+button.clue{cursor:pointer}
+button.clue:not([disabled]):hover{background:color-mix(in srgb,var(--t) 12%,var(--card))}
+button.clue[disabled]{opacity:.5;cursor:not-allowed}
+.clue.on{background:color-mix(in srgb,var(--t) 14%,var(--card))}
+.clue .q{font-weight:700}
+.clue .hint{font-size:.85rem;color:var(--muted)}
+
+.opts{display:flex;flex-direction:column;gap:12px}
+.opt{font:inherit;color:inherit;text-align:left;width:100%;border:2px solid var(--edge);border-radius:16px;padding:14px 16px;background:var(--card);cursor:pointer;
+  display:flex;gap:14px;align-items:flex-start;transition:transform .15s ease}
+.opt:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--t) 10%,var(--card))}
+.opt[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.opt.sel{background:color-mix(in srgb,var(--t) 20%,var(--card));box-shadow:3px 3px 0 var(--shadow-c)}
+.opt .lab{font-weight:700;display:block}
+.opt .sub{font-size:.88rem;color:var(--muted);display:block;margin-top:2px}
+.opt > div{min-width:0;flex:1}
+.box{width:22px;height:22px;border:2px solid var(--edge);border-radius:6px;flex:none;display:grid;place-items:center;font-size:.8rem;font-weight:700;margin-top:1px}
+.opt.sel .box{background:var(--t);color:var(--t-ink)}
+.cost{font-weight:700;white-space:nowrap;font-size:.9rem}
+.budget{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.budget .bar{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.budget .bar i{display:block;height:100%;background:var(--t)}
+
+.res{border:2px solid var(--edge);border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:flex-start}
+.res > div{min-width:0;flex:1}
+.res.chosen{background:color-mix(in srgb,var(--t) 16%,var(--card));box-shadow:3px 3px 0 var(--shadow-c)}
+.res .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.res .lab{font-weight:700;display:block}
+.res p{font-size:.95rem;margin-top:4px}
+
+.mini{width:84px;height:118px;border:2px solid var(--edge);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;background:var(--bg);flex:none;overflow:hidden}
+.mini i{display:block;border-radius:2px}
+.m-ln{height:4px;background:var(--ink);opacity:.5}
+
+.fb{display:flex;flex-direction:column;gap:8px}
+.fb h3{font-size:1.25rem}
+.fb .more{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:.95rem}
+.fb .more h4{font-size:1rem;margin-bottom:6px}
+.fb .more ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.lesson{background:var(--f-yellow);color:#14173B;border:2px solid var(--edge);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.lesson .lh{font-family:var(--font-hand);font-size:1.5rem;display:block;line-height:1;margin-bottom:4px}
+.lesson .mentor{line-height:0;border-radius:12px;box-shadow:3px 3px 0 var(--shadow-c)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.orderwrap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:640px){.orderwrap{grid-template-columns:minmax(0,1fr)}}
+.orderwrap h4{font-size:1rem;margin-bottom:8px}
+.seq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:s}
+.seq li{counter-increment:s}
+.seq .opt::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--t);color:var(--t-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem;flex:none}
+.empty{border:2px dashed var(--edge);border-radius:16px;padding:14px;color:var(--muted);font-size:.9rem}
+.rule{display:flex;gap:8px}
+.rule b{flex:none}
+.rule.ok b{color:var(--ok)}
+.rule.no b{color:var(--bad)}
+
+textarea{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:10px 12px;min-height:84px;resize:vertical}
+label.fl{font-weight:700;display:block;margin-bottom:6px}
+.field{display:flex;flex-direction:column}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.three{grid-template-columns:minmax(0,1fr)}}
+.three .opt{justify-content:center;text-align:center;align-items:center}
+.sigs{display:flex;gap:8px;flex-wrap:wrap}
+.section{display:flex;flex-direction:column;gap:10px}
+.section h3{font-size:1.2rem}
+.journey{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:j}
+.journey li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;counter-increment:j}
+.journey li::before{content:counter(j);width:30px;height:30px;border-radius:50%;background:var(--t);color:var(--t-ink);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.note{background:color-mix(in srgb,var(--t) 13%,var(--card));border-radius:14px;padding:12px 14px}
+
+.mapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.mcard{border:2px solid var(--edge);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;background:var(--card)}
+.mcard .band{background:var(--t);color:var(--t-ink);padding:10px 14px;display:flex;align-items:center;gap:10px;font-family:var(--font-title);font-weight:600}
+.mcard .cbody{padding:14px;display:flex;flex-direction:column;gap:10px;font-size:.95rem}
+.mcard dt{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.mcard dd{margin:2px 0 0}
+.mcard dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.erow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.92rem}
+@media(max-width:560px){.erow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.erow span:last-child{grid-column:1/-1}}
+.ebar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden}
+.ebar i{display:block;height:100%;background:var(--t);border-radius:99px}
+.erow b{font-weight:700}
+
+/* RPG layer */
+.portrait,.mentor{border:2px solid var(--edge);overflow:hidden}
+.pcard .portrait svg{width:96px}
+.castc .portrait svg{width:72px}
+.preview .portrait svg{width:160px}
+.reward .portrait svg{width:64px}
+.creator .fl{font-weight:700;display:block;margin-bottom:6px}
+.reward .badge{color:#14173B}
+.av{display:inline-flex;flex:none;line-height:0}
+.av svg,.portrait svg,.mentor svg{display:block}
+.dlg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:end}
+.portrait{line-height:0;border-radius:12px;box-shadow:3px 3px 0 var(--shadow-c);animation:bob 3.2s ease-in-out infinite;flex:none}
+.portrait svg{width:clamp(56px,15vw,76px);height:auto}
+.bubble{background:var(--card);border:2px solid var(--edge);border-radius:18px 18px 18px 4px;padding:12px 16px;box-shadow:3px 3px 0 var(--shadow-c);min-width:0}
+.bubble .who{display:block;font-family:var(--font-title);font-weight:600;font-size:.95rem;color:var(--t-text)}
+.bubble .who small{font-family:var(--font-body);font-weight:500;color:var(--muted);font-size:.78rem;margin-left:8px}
+.bubble p{font-size:1.02rem}
+.dlg.react .bubble{background:color-mix(in srgb,var(--t) 16%,var(--card))}
+.stag{display:block;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--t-text);margin-bottom:4px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.hud{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem}
+.hud .xp{background:var(--f-yellow);color:#14173B;border:1.5px solid var(--edge);border-radius:99px;padding:.05em .65em;font-size:.75rem}
+.youav{flex:none;line-height:0}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.castc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border:2px solid var(--edge);border-radius:16px;padding:12px 8px}
+.castc small{color:var(--muted);font-size:.78rem;line-height:1.3}
+.pcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--card);border:2px solid var(--edge);border-radius:22px;box-shadow:5px 5px 0 var(--shadow-c);padding:18px 20px;margin-top:26px}
+.pcard > *{min-width:0}
+@media(max-width:760px){.pcard{grid-template-columns:auto minmax(0,1fr)}.pcard .badges{grid-column:1/-1}}
+.pcard h3{font-size:1.4rem}
+.xpbar{height:12px;border-radius:99px;background:var(--soft);border:1.5px solid var(--edge);overflow:hidden;margin:8px 0 4px}
+.xpbar i{display:block;height:100%;background:var(--f-yellow)}
+.badges{display:flex;gap:10px;flex-wrap:wrap}
+.badge{display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;text-align:center;font-size:.68rem;line-height:1.15;color:var(--muted)}
+.badge .bi{width:46px;height:46px;border-radius:50%;border:2px dashed var(--edge);display:grid;place-items:center;opacity:.55}
+.badge.on{color:var(--ink);font-weight:700}
+.badge.on .bi{background:var(--t);color:var(--t-ink);border:2px solid var(--edge);opacity:1}
+.reward{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--f-yellow);color:#14173B;border:2px solid var(--edge);border-radius:18px;padding:14px 18px}
+.reward .hand{color:#14173B;display:block;line-height:1}
+.creator{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.creator{grid-template-columns:minmax(0,1fr)}}
+.preview{display:flex;flex-direction:column;align-items:center;gap:12px;background:color-mix(in srgb,var(--f-purple) 10%,var(--card));border:2px solid var(--edge);border-radius:20px;padding:22px 16px}
+.preview b{font-family:var(--font-title);font-size:1.2rem;overflow-wrap:anywhere;text-align:center}
+.swrow{display:flex;gap:10px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:50%;border:2px solid var(--edge);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:3px solid var(--purple-t);outline-offset:2px}
+.btn[aria-pressed="true"]{background:var(--f-yellow);color:#14173B}
+.in{width:100%;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--edge);border-radius:12px;padding:10px 12px}
+.foot{margin-top:36px;color:var(--muted);font-size:.85rem;text-align:center}
+.foot b{font-family:var(--font-title);color:var(--blue-t)}
+@keyframes rise{from{transform:translateY(6px)}to{transform:none}}
+.fb,.lesson{animation:rise .25s ease}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 44 44" width="40" height="40" role="img" aria-label="BiznBite mark">
+        <circle cx="15" cy="15" r="13" style="fill:var(--f-yellow)"/>
+        <rect x="20" y="20" width="22" height="22" style="fill:var(--f-purple)"/>
+        <polygon points="4,42 18,26 30,42" style="fill:var(--f-blue)"/>
+      </svg>
+      <div><b>BiznBite</b><small>Career Lab</small></div>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <button class="btn small" data-act="hub" id="nav-hub">Simulations</button>
+      <button class="btn small" data-act="map" id="nav-map">My Career Map</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <p class="foot">Made by <b>BiznBite</b> for Career Lab. Simulations are for learning and exploring, not professional advice.</p>
+</div>
+
+<script>
+(function(){
+var KEY='biznbite-career-lab-v1';
+var store={sims:{},map:{next:'',question:''},player:null};
+try{
+  var raw=localStorage.getItem(KEY);
+  if(raw){var p=JSON.parse(raw);if(p&&p.sims){store.sims=p.sims;}if(p&&p.map){store.map=p.map;}if(p&&p.player){store.player=p.player;}}
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+var SIGNAL={analytical:'Analytical',creative:'Creative',people:'People-minded',systems:'Systems thinking',decisive:'Decisive'};
+var ENERGY={3:'Lost track of time',2:'It was okay',1:'Kept checking the clock'};
+var LEAN={yes:'Leaning yes',unsure:'Not sure yet',no:'Leaning no'};
+var VERDICT={best:'What a pro would likely do',good:'Solid, with a catch',weak:'Tempting, but…'};
+
+function shape(k,s){
+  var p={square:'<rect x="4" y="4" width="28" height="28"/>',triangle:'<polygon points="18,3 34,33 2,33"/>',circle:'<circle cx="18" cy="18" r="15"/>',half:'<path d="M3 30a15 15 0 0 1 30 0z"/>'}[k];
+  return '<svg viewBox="0 0 36 36" width="'+s+'" height="'+s+'" fill="currentColor" aria-hidden="true">'+p+'</svg>';
+}
+
+var MINI={
+  a:'<div class="mini"><i style="height:38px;width:78%;background:var(--f-navy)"></i><i class="m-ln" style="width:90%"></i><i class="m-ln" style="width:80%"></i><i class="m-ln" style="width:85%"></i><i class="m-ln" style="width:60%"></i></div>',
+  b:'<div class="mini"><i style="height:20px;background:var(--f-purple)"></i><i style="height:20px;width:70%;background:var(--f-purple)"></i><i style="height:7px;width:85%;background:var(--ink);opacity:.75;margin-top:4px"></i><i style="height:7px;width:60%;background:var(--ink);opacity:.75"></i><i style="height:7px;width:70%;background:var(--ink);opacity:.75"></i><i style="height:10px;width:30%;background:var(--f-navy);margin-top:auto"></i></div>',
+  c:'<div class="mini"><i style="flex:1;background:repeating-linear-gradient(45deg,var(--f-purple) 0 6px,var(--f-yellow) 6px 12px)"></i><i class="m-ln" style="height:3px;width:50%"></i><i class="m-ln" style="height:3px;width:40%"></i></div>'
+};
+
+var SIMS=[
+/* ---------------- BUSINESS ---------------- */
+{
+ id:'biz',t:'biz',eco:'Business & Economics',shape:'square',
+ majors:['Business Administration','Finance','Marketing','Economics','Entrepreneurship'],
+ title:'The Juice Bar Problem',hook:'Sales are down 31%. You have until Thursday to find out why.',mins:15,
+ intro:`You are a junior business analyst. Zahra owns a juice bar next to a university campus. Weekly sales have dropped from about 42,000 EGP to 29,000 EGP, and she does not know why. She wants your recommendation by Thursday, and she is willing to spend up to 12,000 EGP to fix it.`,
+ facts:[
+  {myth:`Business is mostly about money and big ideas.`,real:`Most of it is detective work. You find out what is actually going wrong, then persuade people to act on it.`},
+  {myth:`You need to be a math genius.`,real:`You need to be comfortable with numbers and curious about why they move. The math itself is rarely hard.`}
+ ],
+ scenes:[
+  {type:'investigate',title:'Diagnose before you prescribe',
+   setting:`Zahra hands you a folder: sales records, staff schedules, customer reviews and her cost sheet.`,
+   task:`You have time to look into three things. Choose the ones you think will explain the drop fastest.`,
+   limit:3,goodAt:2,
+   items:[
+    {id:'hourly',label:`Sales by time of day`,signals:['analytical'],key:true,reveal:`Weekly sales, before vs. now. Morning (8 to 12): 12,000 to 11,500 EGP. Lunch (12 to 2): 16,000 to 14,000 EGP. Afternoon (2 to 6): 14,000 to 3,500 EGP. Almost the whole drop is in the afternoon.`},
+    {id:'weekly',label:`Sales week by week`,signals:['analytical'],key:true,reveal:`Steady at about 42,000 EGP until 8 weeks ago. Then it fell to about 31,000 EGP within a couple of weeks. In the last 4 weeks there has been a smaller dip to about 29,000 EGP.`},
+    {id:'reviews',label:`Recent customer reviews`,signals:['people'],key:true,reveal:`"Best mango juice near campus, but I waited 25 minutes at 4pm and left." "Only one person working in the afternoon, the line never moved." "I used to stop by every day after class."`},
+    {id:'competitor',label:`Visit the new competitor`,signals:['systems'],key:false,reveal:`A chain opened 250 m away 4 weeks ago with a 15% student discount. It is busy at 4pm. Zahra's shop is still full at 12:30.`},
+    {id:'costs',label:`Costs and staff schedule`,signals:['analytical'],key:true,reveal:`Rent and ingredient costs are unchanged. One change: 8 weeks ago Zahra stopped scheduling a second worker from 2 to 6pm, saving about 2,400 EGP per week.`}
+   ],
+   goodHead:`You are closing in on the cause.`,
+   goodBody:`Your clues point the same way: the drop is concentrated in the afternoon and started well before the competitor arrived.`,
+   lowHead:`You have clues, but the cause is still hidden.`,
+   lowBody:`Every clue is true, yet none explains the whole story alone. The skill is finding the question that connects them: what changed, and when?`,
+   full:`The full picture: Zahra saved about 2,400 EGP a week by cutting the afternoon worker. The afternoon then lost about 10,500 EGP in weekly sales. At a rough 50% margin, that is around 5,250 EGP of lost profit. The competitor arrived four weeks ago, long after the drop began, so it is a smaller part of the story.`,
+   lesson:`Start with "what changed, and when?" The popular explanation (the new competitor) was not the first cause. Good analysts check the timeline before they believe a story.`},
+  {type:'multi',title:'Spend the 12,000 EGP',
+   setting:`Zahra trusts your diagnosis. Now she wants a plan for the month, and she has a hard cap.`,
+   task:`Pick the actions you would fund. You cannot go over budget.`,
+   budget:12000,unit:'EGP',
+   options:[
+    {id:'staff',label:`Bring back the afternoon worker for 4 weeks`,cost:9600,signals:['analytical'],tag:{k:'best',t:'Fixes the cause'},fb:`Fixes the cause directly. Queues shrink, and customers who walked away have a reason to return.`},
+    {id:'discount',label:`15% student discount, 2 to 6pm`,cost:2000,signals:['decisive','people'],tag:{k:'good',t:'Solid, with a catch'},fb:`A fair answer to the new competitor, but a discount on a 25-minute queue will not bring anyone back by itself.`},
+    {id:'ads',label:`Instagram ads aimed at the campus`,cost:4000,signals:['creative'],tag:{k:'weak',t:'Tempting, but…'},fb:`Brings new people into a shop that cannot serve them right now. You would be paying to create more bad reviews.`},
+    {id:'menu',label:`Launch a new winter menu`,cost:6000,signals:['creative'],tag:{k:'weak',t:'Tempting, but…'},fb:`Fun, and maybe worth doing later. It does nothing about the afternoon problem.`},
+    {id:'loyalty',label:`Stamp-card loyalty program`,cost:1500,signals:['people'],tag:{k:'good',t:'Solid, with a catch'},fb:`Cheap and sensible once service is fixed. On its own it only rewards customers who already come.`}
+   ],
+   resolve:function(sel){
+     var s={};sel.forEach(function(x){s[x]=1;});
+     if(s.staff){
+       return {head:`You fixed the leak first.`,body:(s.discount||s.loyalty)?`You also used the remaining money to protect the fix. That is a sequence: cause first, extras second.`:`You put most of the budget behind the real cause. Spending less than the cap is not a failure. Sometimes the best plan is the smallest one.`};
+     }
+     return {head:`You are filling a leaky bucket.`,body:`Without fixing afternoon service, new customers meet the same long line. Marketing multiplies whatever experience you already have, good or bad.`};
+   },
+   lesson:`Fix the cause before you buy more demand. And when someone cuts a cost, always ask what it quietly cost them in return.`},
+  {type:'choose',title:'The 20-second pitch',
+   setting:`Zahra is standing at the counter, between customers. You have about 20 seconds to tell her what you found and what to do.`,
+   task:`Which version do you say?`,
+   options:[
+    {id:'a',label:`"I looked at a lot of data. There are many factors, like competition, seasonality and costs, so we should consider several options."`,signals:[],verdict:'weak',fb:`Nothing here is wrong, and nothing here is useful. No recommendation, no number, nothing she can act on.`},
+    {id:'b',label:`"Your afternoon sales fell 75% right after you cut the second worker. That saved 2,400 EGP a week but cost over 5,000 in profit. Let's bring them back for four weeks and measure."`,signals:['analytical','decisive'],verdict:'best',fb:`Recommendation first, one strong number, and a plan with an end date. She can say yes in ten seconds.`},
+    {id:'c',label:`"A competitor is stealing your customers, so we should launch a big ad campaign."`,signals:['creative'],verdict:'weak',fb:`Confident, but it skips the evidence. It sends her money toward the wrong problem.`},
+    {id:'d',label:`"Honestly, cutting the staff was a mistake. We need to fix that right away."`,signals:['decisive'],verdict:'good',fb:`Right direction, wrong delivery. Blaming her makes her defensive, and without numbers she has no reason to trust you.`}
+   ],
+   lesson:`Lead with the recommendation, back it with one number, and propose a way to check the result. In business, finding the answer is half the job. Convincing someone is the other half.`},
+  {type:'choose',title:'How will you know it worked?',
+   setting:`Zahra agrees to the plan. Four weeks later she will ask you, "Did it work?" You need to decide today what you will measure.`,
+   task:`Which measure do you set?`,
+   options:[
+    {id:'a',label:`Total weekly sales`,signals:['analytical'],verdict:'good',fb:`Useful, but lunch and morning moves can hide what happens in the afternoon, which is where the problem lives.`},
+    {id:'b',label:`Afternoon sales compared with the 3,500 EGP baseline, plus average wait time`,signals:['analytical','systems'],verdict:'best',fb:`Tied directly to the problem you diagnosed. If afternoon sales rise and waits fall, the plan worked.`},
+    {id:'c',label:`Instagram likes on the shop's posts`,signals:['creative'],verdict:'weak',fb:`Feels good, but likes do not pay the rent or tell you whether people are still walking out of the queue.`},
+    {id:'d',label:`Zahra's gut feeling at the end of the month`,signals:['people'],verdict:'weak',fb:`Her instincts matter, but a feeling cannot be checked next month. You would be guessing again.`}
+   ],
+   lesson:`Decide how you will measure success before you act, and make the measure match the problem you found.`}
+ ],
+ journey:[
+  `Study business, economics or finance. Many programs run 3 to 4 years.`,
+  `Try things early: student clubs, case competitions, a small side project.`,
+  `Do internships. Early roles are junior and often unglamorous, and that is where you learn how companies really run.`,
+  `Take a first job as an analyst, associate or coordinator.`,
+  `Specialize in finance, marketing, operations or strategy, or start your own venture.`
+ ],
+ jnote:`Paths vary by country and university. Plenty of founders and managers took a detour on the way.`
+},
+/* ---------------- MEDIA ---------------- */
+{
+ id:'media',t:'media',eco:'Media, Design & Communication',shape:'triangle',
+ majors:['Graphic Design','Media','Advertising','Film','UX/UI','Communication'],
+ title:'The Library Poster',hook:'One poster, one Instagram post, and teenagers who scroll past anything that sounds like homework.',mins:15,
+ intro:`You work at a small design studio. Your client is Nour Community Library, which is running a free Book Swap Saturday next weekend and wants teenagers to show up. Last time they printed one dense poster and only four teens came. You have one week and no ad budget.`,
+ facts:[
+  {myth:`Design is making things look pretty.`,real:`Design is solving a communication problem for one specific person. Looking good is the last 20%.`},
+  {myth:`You need to be a great artist.`,real:`Taste, empathy and the willingness to revise matter more than drawing skill. The tools can be learned.`}
+ ],
+ scenes:[
+  {type:'investigate',title:'Read the brief like a detective',
+   setting:`You have 15 minutes with the head librarian before she leaves for a meeting. You can ask her about three things.`,
+   task:`What do you ask?`,
+   limit:3,goodAt:2,
+   items:[
+    {id:'do',label:`What should people actually do?`,signals:['decisive'],key:true,reveal:`Come to the library courtyard on Saturday at 11am, bring a book they are finished with, and leave with a different one. It is free.`},
+    {id:'who',label:`Who exactly is the audience?`,signals:['people'],key:true,reveal:`Teens aged 14 to 17. They live on Instagram and in school group chats. A survey found that "educational" events sound like homework to them.`},
+    {id:'last',label:`What did the last poster look like?`,signals:['analytical'],key:false,reveal:`A white A3 page with about 140 words, a small logo and a clip-art book. Four teens came.`},
+    {id:'where',label:`Where will it appear?`,signals:['systems'],key:false,reveal:`20 printed A3 posters in nearby schools, plus one Instagram post and a story. No ad budget.`},
+    {id:'tone',label:`How should it sound?`,signals:['people'],key:true,reveal:`The head librarian wants it "formal and respectable", with the full library name and the mission statement on it.`}
+   ],
+   goodHead:`You have the shape of the brief.`,
+   goodBody:`You know the action, the audience, or the tension between what the client wants and what teens respond to. That tension is the real brief.`,
+   lowHead:`Plenty of facts, but the brief is still blurry.`,
+   lowBody:`Channels and old posters help, but a designer needs three things first: what people should do, who exactly they are, and what pulls in different directions.`,
+   full:`The brief in one line: get teens aged 14 to 17 to show up Saturday at 11am with a book, using one printed poster and one Instagram post, while the client wants a formal tone and teens hear "educational" as homework. Your design has to hold both.`,
+   lesson:`A brief is not a list of facts. It is a list of tensions you will have to resolve. Spot the tension before you open any design tool.`},
+  {type:'choose',title:'Find the one message',
+   setting:`You can say one thing on this poster, and one thing only. Your art director asks for the headline.`,
+   task:`Which headline do you take forward?`,
+   options:[
+    {id:'a',label:`"Nour Community Library presents: The Annual Book Exchange Event"`,signals:['analytical'],verdict:'good',fb:`Clear, and the client would love it. But no teenager feels anything reading it, so it gets scrolled past.`},
+    {id:'b',label:`"Your shelf is bored. Swap it." (Sat, 11am. Bring one book, leave with another.)`,signals:['creative','people'],verdict:'best',fb:`Speaks in the audience's voice, gives a reason to care, and the action is right there. Free is a feature, so it earns a line, not the headline.`},
+    {id:'c',label:`"Literature Matters."`,signals:['creative'],verdict:'weak',fb:`Sounds important, asks for nothing. A poster with no action is decoration.`},
+    {id:'d',label:`"FREE BOOKS!!! COME NOW!!!"`,signals:['decisive'],verdict:'weak',fb:`Loud, but loud is not clear. No time, no place, and it reads like spam, which lowers trust.`}
+   ],
+   lesson:`Good communication starts with one message for one person. If you can't say what the poster wants someone to do in one breath, the poster isn't finished.`},
+  {type:'choose',title:'Decide what the eye sees first',
+   setting:`Three layouts come back from your sketching session. A teenager will see this poster for about two seconds while walking down a school corridor.`,
+   task:`Which layout do you build?`,
+   options:[
+    {id:'a',label:`Big library logo on top. Hook and details small underneath.`,visual:'a',signals:['people'],verdict:'weak',fb:`This is the client's instinct. It tells people who is speaking before it gives them a reason to listen.`},
+    {id:'b',label:`The hook in huge type. Date, time and place clearly second. Logo small at the bottom.`,visual:'b',signals:['creative','analytical'],verdict:'best',fb:`Passes the squint test: blur your eyes and you can still tell what it is, when, and where.`},
+    {id:'c',label:`Full-bleed pattern covering the page, with tiny text on top.`,visual:'c',signals:['creative'],verdict:'good',fb:`Eye-catching from far away, but the actual message is unreadable. Pretty and unclear is still unclear.`}
+   ],
+   lesson:`Try the squint test: blur your eyes and see what is left. That is what a person sees from across a hallway. Hierarchy is deciding what matters most, then making everything else quieter.`},
+  {type:'choose',title:'The client pushes back',
+   setting:`You show the poster to the head librarian. She frowns.`,
+   task:`How do you respond?`,
+   options:[
+    {id:'a',label:`Say "Of course" and make the changes without comment.`,signals:[],verdict:'weak',fb:`Easy in the moment, but the poster now repeats last year's mistake. You were hired to solve the problem, not just to follow the instruction.`},
+    {id:'b',label:`Say "That would make the design worse," and leave it there.`,signals:['decisive'],verdict:'weak',fb:`You may be right, but an opinion with no reasoning ends the conversation and the trust.`},
+    {id:'c',label:`Say "I hear that you want people to trust the library. Here's how the poster does that. Could we put the mission line in the Instagram caption and test both versions at two schools?"`,signals:['people','analytical'],verdict:'best',fb:`You name her goal, explain your reasoning, give her a way to say yes, and suggest an experiment so nobody has to win an argument.`},
+    {id:'d',label:`Ask what the mission statement says, then place it small along the bottom edge.`,signals:['people'],verdict:'good',fb:`A reasonable compromise. It keeps the hook intact, but you missed the chance to explain why, so the same fight comes back next time.`}
+   ],
+   lesson:`Designers rarely get to design alone. The skill is hearing the goal behind the request, explaining your reasoning, and finding a version everyone can support.`}
+ ],
+ journey:[
+  `Build a portfolio. In this field, what you can show matters more than the grades you got.`,
+  `Learn the tools and the thinking. A degree, short courses or teaching yourself can all work.`,
+  `Take freelance jobs and internships, even small ones. Each project adds a piece to your portfolio.`,
+  `Join an agency, an in-house team or a studio, or work independently.`,
+  `Specialize in brand, UX/UI, motion, film, advertising or content strategy.`
+ ],
+ jnote:`Many people in this field switched in from somewhere else. Your portfolio is your CV.`
+},
+/* ---------------- MEDICINE ---------------- */
+{
+ id:'med',t:'med',eco:'Medicine & Health',shape:'circle',
+ majors:['Medicine','Pharmacy','Dentistry','Physiotherapy','Nursing'],
+ title:'The Evening Shift',hook:'A 16-year-old with a stomach ache. Work out what to ask, what it could be, and what to do next.',mins:18,
+ intro:`You are shadowing a doctor in a hospital emergency department on a busy evening. Omar, 16, has come in with his mother. He says his stomach hurts. This is a learning simulation, not medical advice. If you or someone you know is unwell, see a doctor or call your local emergency number.`,
+ facts:[
+  {myth:`Doctors memorize everything and always know the answer.`,real:`They reason under uncertainty: gather clues, keep a list of possibilities, and take the safest next step. Teams make the call, not heroes.`},
+  {myth:`Health careers means being a doctor.`,real:`Nurses, pharmacists, dentists and physiotherapists each do different, essential work. This simulation shows one slice of it.`}
+ ],
+ scenes:[
+  {type:'investigate',title:'Take the history',
+   setting:`Dr. Nadia lets you lead the conversation with Omar. His mother is next to him. His temperature in triage was 38.1°C.`,
+   task:`You can ask four questions before the doctor steps in. Which ones?`,
+   limit:4,goodAt:2,
+   items:[
+    {id:'where',label:`When did it start, and where does it hurt?`,signals:['analytical'],key:true,reveal:`It started last night as a dull ache around the belly button. This morning it moved to the lower right side and became sharper.`},
+    {id:'worse',label:`Does anything make it worse?`,signals:['analytical'],key:true,reveal:`Walking, coughing and bumps in the car on the way here hurt. He is more comfortable lying still.`},
+    {id:'fever',label:`Any fever, nausea or vomiting?`,signals:['analytical'],key:true,reveal:`He felt feverish, and triage measured 38.1°C. He feels sick, vomited once, and has not been hungry since yesterday.`},
+    {id:'bowel',label:`Any change in bowels or urine?`,signals:['systems'],key:false,reveal:`No diarrhea. He is passing urine normally with no pain.`},
+    {id:'food',label:`What has he eaten?`,signals:['people'],key:false,reveal:`The same meals as his family. Nobody else at home is sick.`},
+    {id:'injury',label:`Any recent injury or sports?`,signals:['systems'],key:false,reveal:`No injury. He played football three days ago, nothing since.`},
+    {id:'meds',label:`Regular medicines or allergies?`,signals:['people'],key:false,reveal:`No regular medicines. He is allergic to penicillin, which would matter later if he needed antibiotics.`}
+   ],
+   goodHead:`You asked the questions that narrow things down fastest.`,
+   goodBody:`The story of the pain (where it started, where it went, what makes it worse) plus the fever and vomiting say more than most tests.`,
+   lowHead:`Good questions, but some key clues are still missing.`,
+   lowBody:`History-taking is about asking the questions that separate one cause from another. Where the pain started and moved, and what makes it worse, usually say the most.`,
+   full:`The pattern: pain that begins near the belly button, moves to the lower right, gets worse with movement, and comes with fever and nausea. That is a classic pattern for appendicitis, though no single clue proves it. Doctors collect the pattern, not one answer.`,
+   lesson:`In medicine, listening is a diagnostic tool. Often the patient's own story points to the answer before any test is ordered.`},
+  {type:'multi',title:'Keep a list of possibilities',
+   setting:`Dr. Nadia asks for your differential. Real doctors do not jump to one answer. They keep a list and rank it.`,
+   task:`Select every cause you think is plausible for Omar.`,
+   options:[
+    {id:'appendicitis',label:`Appendicitis`,signals:['analytical'],tag:{k:'best',t:'Most likely'},fb:`Fits the pattern: pain that began near the belly button and moved to the lower right, worse with movement, with fever and nausea.`},
+    {id:'gastro',label:`Gastroenteritis (a stomach bug)`,signals:['systems'],tag:{k:'good',t:'Possible, less fitting'},fb:`A stomach bug causes vomiting and often diarrhea. Omar has no diarrhea, nobody else at home is sick, and the pain has settled in one spot.`},
+    {id:'stone',label:`Kidney stone`,signals:['systems'],tag:{k:'good',t:'Possible, less likely'},fb:`Stones can cause severe side or lower-belly pain, but usually come with urinary symptoms. Omar's urine is normal.`},
+    {id:'constipation',label:`Constipation`,signals:[],tag:{k:'weak',t:'Unlikely to explain it'},fb:`It can cause belly pain, but it does not usually bring a fever or a pain that moves and worsens with every bump.`},
+    {id:'strain',label:`A pulled muscle`,signals:[],tag:{k:'weak',t:'Unlikely'},fb:`No injury, and a muscle problem would not explain the fever and nausea.`},
+    {id:'anxiety',label:`Stress or anxiety`,signals:['people'],tag:{k:'weak',t:'Not a safe conclusion'},fb:`Stress can cause stomach pain, but with a fever and a pattern like this, you rule out physical causes first.`}
+   ],
+   resolve:function(sel){
+     var has=sel.indexOf('appendicitis')>-1;
+     return has?{head:`You kept the dangerous one on the list.`,body:`Notice the habit: doctors rank possibilities by how likely they are and also by how dangerous they are to miss. Even if you listed others too, appendicitis cannot be ignored here.`}
+              :{head:`A serious possibility is missing from your list.`,body:`Appendicitis fits Omar's story and is dangerous to miss. Doctors do not only ask what is most common. They also ask what would be worst to overlook.`};
+   },
+   lesson:`Rank by likelihood and by danger. A rare cause that is serious still earns a place on the list until something rules it out.`},
+  {type:'choose',title:'Decide the next step',
+   setting:`The doctor examined Omar's abdomen: it is tender in the lower right, and he winces when the doctor presses and releases. The ward is busy.`,
+   task:`What is the best next step?`,
+   options:[
+    {id:'a',label:`Give painkillers and send him home to rest.`,signals:['decisive'],verdict:'weak',fb:`Painkillers can mask the signs of something that might need urgent treatment. Sending him home with an unconfirmed serious cause is the riskiest choice.`},
+    {id:'b',label:`Order blood tests, arrange an ultrasound or scan, and ask the surgical team to review him.`,signals:['systems','analytical'],verdict:'best',fb:`Takes the possibility seriously and finds out safely whether it is real. It also brings in the right team.`},
+    {id:'c',label:`Keep him here and wait a few hours to see how he develops.`,signals:['people'],verdict:'good',fb:`Watching carefully can be a real strategy, but only with a plan: repeat examinations at set times and a clear point at which you act. "Wait and see" with no plan is not enough.`},
+    {id:'d',label:`Prepare him for surgery straight away.`,signals:['decisive'],verdict:'weak',fb:`The decision belongs to the surgeons, and it follows confirmation. Operating on a guess carries its own risks.`}
+   ],
+   lesson:`Medicine is deciding under uncertainty. When a serious cause is on the list, the next step is usually the one that safely tells you whether it is real. And nobody does it alone: this takes a team.`},
+  {type:'choose',title:'Talk to Omar\'s mother',
+   setting:`His mother grabs your arm. The doctor is busy with another patient and glances at you.`,
+   task:`What do you say?`,
+   options:[
+    {id:'a',label:`"It's acute appendicitis. He needs surgery tonight."`,signals:['decisive'],verdict:'weak',fb:`You do not know that yet. Sounding certain frightens her, and you may have to take it back.`},
+    {id:'b',label:`"It's nothing to worry about."`,signals:['people'],verdict:'weak',fb:`False reassurance feels kind now and costs trust later. You cannot promise that.`},
+    {id:'c',label:`"We think it could be his appendix, so we're doing blood tests and a scan, and the surgeons will see him. He may need a small operation, but we don't know yet. We'll update you after each step."`,signals:['people','decisive'],verdict:'best',fb:`Honest about what you know, what you do not, and what happens next. That is what a worried parent needs.`},
+    {id:'d',label:`"Likely acute appendicitis. We'll check the CBC and CRP and do an ultrasound."`,signals:['analytical'],verdict:'good',fb:`Accurate, but she cannot understand it. Correct information that nobody can follow is not communication.`}
+   ],
+   lesson:`Communication is part of the treatment. Be honest about what you know, what you do not, and what happens next, in words the other person can use.`},
+  {type:'choose',title:'First aid on the way out',
+   setting:`As you leave the ward, a nurse's aide spills hot tea on her forearm. She gasps. The skin is red, but not broken. This is general guidance, not a substitute for first-aid training.`,
+   task:`What do you do first?`,
+   options:[
+    {id:'a',label:`Hold the burn under cool running water for about 20 minutes.`,signals:['decisive'],verdict:'best',fb:`Right. Cool, not ice-cold, running water for around 20 minutes. Take off rings or watches near the burn before it swells, then cover loosely with cling film or a clean non-fluffy cloth. Get medical help for large burns, burns on the face or hands, or whenever in doubt.`},
+    {id:'b',label:`Rub ice on it.`,signals:[],verdict:'weak',fb:`Ice can damage the skin further. Cool running water is safer and works better.`},
+    {id:'c',label:`Put toothpaste or butter on it.`,signals:[],verdict:'weak',fb:`These trap heat and raise the risk of infection. They are common home remedies that do more harm than good.`},
+    {id:'d',label:`Pop any blisters so it can drain.`,signals:[],verdict:'weak',fb:`Blisters protect the skin underneath. Opening them invites infection.`}
+   ],
+   lesson:`The first-aid steps matter because the first minutes count. Health professionals memorize some things for a reason: when it is urgent, there is no time to look it up.`}
+ ],
+ journey:[
+  `Health fields have different routes. Medicine usually means about six years of university study in many countries, followed by supervised hospital training.`,
+  `Pharmacy, dentistry, nursing and physiotherapy each have their own degrees and licensing.`,
+  `You learn through supervised practice: first watching, then assisting, then doing with a senior colleague beside you.`,
+  `Exams and registration decide when you can practice independently. Medical specialties add several more years.`,
+  `Long hours and emotional weight are real. So is the meaning many people find in the work.`
+ ],
+ jnote:`Length and structure vary by country. Check the route for the country where you plan to study.`
+},
+/* ---------------- TECH ---------------- */
+{
+ id:'tech',t:'tech',eco:'Technology & Engineering',shape:'half',
+ majors:['Computer Science','Software','Mechanical','Electrical','Civil','Architecture'],
+ title:'Hala\'s Bakehouse',hook:'A baker is losing orders in WhatsApp. No code today, just the thinking that comes before it.',mins:15,
+ intro:`You are a junior product engineer. Hala runs a one-person home bakery and takes about 25 orders a day over WhatsApp. Last week she lost three orders and double-booked her oven twice. She asked you to build her something. You will not write code today. You will do the thinking that comes before code.`,
+ facts:[
+  {myth:`Tech means coding all day.`,real:`A big share of the job is understanding a problem, breaking it into parts and testing what breaks. Code is one tool for that.`},
+  {myth:`Engineering is only about computers.`,real:`Civil, mechanical, electrical and architecture all use the same habits: define the problem, design, test, improve.`}
+ ],
+ scenes:[
+  {type:'investigate',title:'Understand the user first',
+   setting:`Hala has ten minutes between baking trays. You can ask her three things.`,
+   task:`What do you ask?`,
+   limit:3,goodAt:2,
+   items:[
+    {id:'day',label:`Walk me through yesterday morning.`,signals:['people'],key:false,reveal:`She wakes at 5 and bakes until 11. Her phone buzzes constantly. Orders come in while her hands are covered in flour, so she answers with voice notes and writes things on the back of a flour bag.`},
+    {id:'order',label:`How do customers place orders?`,signals:['people'],key:true,reveal:`Mostly WhatsApp texts and voice notes: "Hala, two chocolate cakes for Friday 6pm?" Customers like it because it is easy. She built a website once and nobody used it.`},
+    {id:'wrong',label:`What exactly goes wrong?`,signals:['analytical'],key:true,reveal:`Three orders got lost in the chat history. Two orders were booked for the same pickup hour when the oven only fits 4 cakes per 30 minutes. One customer got the wrong flavor.`},
+    {id:'tools',label:`Which tools do you actually like?`,signals:['people'],key:true,reveal:`WhatsApp, the camera and the calculator. She tried a spreadsheet and gave it up after two days: "I don't have time to type everything twice."`},
+    {id:'volume',label:`How many orders, and how long does baking take?`,signals:['systems'],key:false,reveal:`About 25 orders a day. A cake bakes for 30 minutes and the oven holds 4 at once. Pickup time matters most. Late means angry customers.`}
+   ],
+   goodHead:`You are designing for a real person now.`,
+   goodBody:`You know how Hala works, what breaks, or which tools she will actually use. That keeps you from building something impressive that she never opens.`,
+   lowHead:`You have details, but the user is still a mystery.`,
+   lowBody:`Numbers about volume and baking times are useful. Before building anything, though, you need to know how she works, what actually fails, and which tools she already trusts.`,
+   full:`What you know now: orders arrive as WhatsApp texts and voice notes that customers like. Hala's hands are busy. She abandons anything that makes her type twice. The real failures are lost orders and an oven that holds four cakes per 30 minutes. Any solution has to live inside WhatsApp, not replace it.`,
+   lesson:`Engineers start with the user, not the code. The most expensive mistake in tech is building the wrong thing very well.`},
+  {type:'choose',title:'Write the problem down',
+   setting:`Your manager asks for the problem statement in one sentence before anyone starts building.`,
+   task:`Which statement do you write?`,
+   options:[
+    {id:'a',label:`"Build an app with a login, a dashboard and customer accounts."`,signals:['creative'],verdict:'weak',fb:`That is a solution wearing a problem's clothes. It assumes Hala wants accounts and dashboards, which she just told you she will not use.`},
+    {id:'b',label:`"Hala needs to capture each WhatsApp order without retyping it, and see whether the oven can handle the pickup time, so no order is lost or double-booked."`,signals:['analytical','systems'],verdict:'best',fb:`Names the user, what is going wrong and why it matters, without prescribing a solution. Many designs could satisfy it.`},
+    {id:'c',label:`"Hala needs to be more organized."`,signals:['people'],verdict:'weak',fb:`Vague, and it blames the person instead of the system. You cannot test whether you solved it.`},
+    {id:'d',label:`"Customers should order on the website instead of WhatsApp."`,signals:['decisive'],verdict:'good',fb:`Possible, but it asks 25 customers a day to change a habit they like. Fixing things on Hala's side is much safer.`}
+   ],
+   lesson:`A good problem statement says who has the problem, what goes wrong, and why it matters, without naming the solution. Name the solution too early and you stop looking for better ones.`},
+  {type:'order',title:'Design the flow',
+   setting:`Now you sketch how the system should behave from the moment a customer sends a message. Five steps, in some order. No code, just logic.`,
+   task:`Tap the steps in the order the system should do them.`,
+   pool:['check','list','send','confirm','read'],
+   steps:{
+    send:`Customer sends an order by WhatsApp`,
+    read:`System reads the message and extracts the items and pickup time`,
+    check:`System checks whether the oven has space at that time`,
+    confirm:`System confirms to the customer, or offers the nearest free time`,
+    list:`Order appears on Hala's day list, with a reminder an hour before`
+   },
+   canon:['send','read','check','confirm','list'],
+   rules:[
+    ['send','read',`You can only read an order after the customer has sent it.`],
+    ['read','check',`To check the oven you need the pickup time, which comes from reading the message.`],
+    ['check','confirm',`Never confirm before you know there is space. That is exactly how double-booking happens.`],
+    ['check','list',`Only orders that fit the oven belong on Hala's list.`]
+   ],
+   lesson:`Engineers think in dependencies: what must be true before the next step can happen? Spotting the dependency is how you find bugs before they exist.`},
+  {type:'choose',title:'Break it before the customers do',
+   setting:`You have a rough prototype and one afternoon to test it before Hala uses it for real orders.`,
+   task:`What do you try to break first?`,
+   options:[
+    {id:'a',label:`Voice notes, since about half of all orders arrive that way.`,signals:['analytical','systems'],verdict:'best',fb:`Tests the riskiest assumption first. If the system cannot understand voice notes, it fails on day one.`},
+    {id:'b',label:`A rush: 12 cakes ordered for the same 30-minute slot, more than the oven holds.`,signals:['systems'],verdict:'good',fb:`An important test of the core rule, and worth doing. It just matters slightly less than whether the system can read half the orders at all.`},
+    {id:'c',label:`Whether the buttons look nice.`,signals:['creative'],verdict:'weak',fb:`Polish matters, but there is no point polishing something that may not work.`},
+    {id:'d',label:`Whether it could handle 10,000 customers at once.`,signals:['decisive'],verdict:'weak',fb:`Hala has 25 orders a day. Engineering for an imaginary scale wastes time you need for the real problem.`}
+   ],
+   lesson:`Test the riskiest assumption first, and engineer for the real problem, not an imaginary one. "What would make this fail?" is one of the most useful questions in any technical field.`}
+ ],
+ journey:[
+  `Study computer science or an engineering field, usually 4 to 5 years, or build skills on your own through projects.`,
+  `Make things. A small app, a robot, a model bridge or a design proves more than a certificate can.`,
+  `Take internships and junior roles. You will spend a lot of time reading other people's work and fixing things.`,
+  `Pick a direction: software, electrical, mechanical, civil, architecture, data and more.`,
+  `Keep learning. The tools in this field change every few years.`
+ ],
+ jnote:`Technology and engineering are wide. Trying a few different kinds of problems is the best way to find your corner.`
+}
+];
+
+/* ---------------- RPG: AVATARS, CAST, DIALOGUE ---------------- */
+var SK=['#F5D0B0','#E3B088','#C98E62','#9C6641','#6B4429'];
+var HC=['#2B1B17','#6B3F24','#C8963E','#B5452B','#7640F0','#2D5BFF'];
+var OC=['#2D5BFF','#7640F0','#FFC62B','#1B2559','#17794F'];
+var STYLES=[['short','Short'],['long','Long'],['curly','Curly'],['bun','Bun'],['hijab','Hijab']];
+function avatar(p,size){
+  var s=p.skin,h=p.hair,st=p.style,o='';
+  o+='<rect width="64" height="64" fill="'+(p.bg||'#EDEBF7')+'"/>';
+  if(st==='long')o+='<path d="M13 32c0-15 8-24 19-24s19 9 19 24v24H13z" fill="'+h+'"/>';
+  if(st==='hijab')o+='<path d="M10 64c0-14 2-24 4-34C14 14 22 6 32 6s18 8 18 24c2 10 4 20 4 34z" fill="'+h+'"/>';
+  if(st==='bun')o+='<circle cx="32" cy="8" r="6.5" fill="'+h+'"/>';
+  if(st==='curly')o+=[[21,17,7],[29,12,7],[37,12,7],[44,18,7],[19,27,6],[45,28,6]].map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+h+'"/>';}).join('');
+  o+='<path d="M8 64c0-13 10-19 24-19s24 6 24 19z" fill="'+p.top+'"/>';
+  if(st!=='hijab')o+='<rect x="27" y="36" width="10" height="12" rx="4" fill="'+s+'"/>';
+  if(st==='hijab')o+='<path d="M16 46q16 14 32 0l6 18H10z" fill="'+h+'"/>';
+  o+='<circle cx="21" cy="28" r="2.6" fill="'+s+'"/><circle cx="43" cy="28" r="2.6" fill="'+s+'"/>';
+  o+='<ellipse cx="32" cy="27" rx="11" ry="13" fill="'+s+'"/>';
+  o+='<circle cx="28" cy="27" r="1.6" fill="#1c1b2e"/><circle cx="36" cy="27" r="1.6" fill="#1c1b2e"/>';
+  o+='<path d="M28.5 33q3.5 3 7 0" stroke="#1c1b2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  if(st==='hijab')o+='<path d="M20 25c1-9 6-12 12-12s11 3 12 12c-4-3-8-4-12-4s-8 1-12 4z" fill="'+h+'"/>';
+  else o+='<path d="M20 26c-1-11 6-16 12-16s13 5 12 16c-3-5-7-7-12-7s-9 2-12 7z" fill="'+h+'"/>';
+  if(p.glasses)o+='<g fill="none" stroke="#14173B" stroke-width="1.4"><circle cx="28" cy="27" r="4.2"/><circle cx="36" cy="27" r="4.2"/></g>';
+  return '<svg viewBox="0 0 64 64" width="'+size+'" height="'+size+'" role="img" aria-label="Character portrait">'+o+'</svg>';
+}
+var NPC={
+ zahra:{name:'Zahra',role:'Juice bar owner',a:{skin:'#C98E62',hair:'#7640F0',style:'hijab',top:'#FFC62B',bg:'#DCE4FF'}},
+ karim:{name:'Coach Karim',role:'Business mentor',a:{skin:'#C98E62',hair:'#B9B7C4',style:'short',top:'#1B2559',glasses:true,bg:'#DCE4FF'}},
+ samira:{name:'Ms. Samira',role:'Head librarian',a:{skin:'#E3B088',hair:'#B9B7C4',style:'bun',top:'#7640F0',glasses:true,bg:'#E7DBFF'}},
+ dina:{name:'Dina',role:'Art director and mentor',a:{skin:'#9C6641',hair:'#2B1B17',style:'curly',top:'#FFC62B',bg:'#E7DBFF'}},
+ omar:{name:'Omar',role:'Patient, 16',a:{skin:'#E3B088',hair:'#2B1B17',style:'short',top:'#2D5BFF',bg:'#FFEFB8'}},
+ huda:{name:'Mrs. Huda',role:"Omar's mother",a:{skin:'#E3B088',hair:'#1B2559',style:'hijab',top:'#17794F',bg:'#FFEFB8'}},
+ nadia:{name:'Dr. Nadia',role:'Emergency doctor and mentor',a:{skin:'#C98E62',hair:'#2B1B17',style:'bun',top:'#F3F4F8',glasses:true,bg:'#FFEFB8'}},
+ rania:{name:'Rania',role:"Nurse's aide",a:{skin:'#F5D0B0',hair:'#B5452B',style:'long',top:'#17794F',bg:'#FFEFB8'}},
+ hala:{name:'Hala',role:'Home baker',a:{skin:'#E3B088',hair:'#6B3F24',style:'bun',top:'#FFC62B',bg:'#D5D9F0'}},
+ youssef:{name:'Youssef',role:'Engineering mentor',a:{skin:'#9C6641',hair:'#2B1B17',style:'short',top:'#1B2559',glasses:true,bg:'#D5D9F0'}}
+};
+var MENTOR={biz:'karim',media:'dina',med:'nadia',tech:'youssef'};
+var CAST={biz:['zahra','karim'],media:['samira','dina'],med:['omar','huda','nadia','rania'],tech:['hala','youssef']};
+var BADGE={biz:'Number Cruncher',media:'Message Maker',med:'Clinical Thinker',tech:'Systems Builder'};
+var BYE={
+ biz:"Nice work, {n}. The best analysts never stop asking why the numbers moved.",
+ media:"You have an eye, {n}. Keep making things and showing them to people.",
+ med:"You thought like a clinician today, {n}. Careful, curious and kind.",
+ tech:"Good work, {n}. Understanding the problem is most of the job."
+};
+var LINES={
+ biz:[
+  {w:'zahra',s:"Everyone tells me it's the new shop down the road. I honestly don't know where to start. What should we look at?",r:{best:"Wait, the drop started before the new shop opened? I never put those two things side by side. Thank you.",weak:"That's interesting, but I still don't understand why it happened. We're missing something."}},
+  {w:'zahra',s:"I can spend up to 12,000 EGP and not a pound more. Where does it go?",ok:'staff',r:{best:"Fixing the afternoon first. Yes, that makes sense to me now.",weak:"Hmm. I'm not sure that fixes the real problem, but I trust you."}},
+  {w:'zahra',s:"Sorry, I'm in the middle of a rush. Twenty seconds, what should I do?",r:{best:"Bring the worker back and measure it. Done, I'm in.",good:"I think I understand, but I felt a little blamed there.",weak:"I'm sorry, I still don't know what you're asking me to do."}},
+  {w:'zahra',s:"In a month I'm going to ask you: did it work? What will you show me?",r:{best:"Afternoon sales and waiting time. I can check both myself. Perfect.",good:"Sales, sure. But what if a good lunch hides a bad afternoon?",weak:"Hmm. I don't think I could tell from that whether it worked."}}
+ ],
+ media:[
+  {w:'samira',s:"I have ten minutes before my meeting. Ask me what you need, quickly.",r:{best:"Good questions. I hadn't noticed that what I want and what teenagers respond to pull in opposite directions.",weak:"That's helpful, but I'm not sure it adds up to a brief yet."}},
+  {w:'dina',s:"One message, one person. What's the headline?",r:{best:"That has a voice. I'd actually stop scrolling for that.",good:"Safe. The client will love it, and every teenager will scroll right past it.",weak:"Nothing there makes anyone feel anything, or tells them what to do."}},
+  {w:'dina',s:"Two seconds, a school corridor, a crowd. Which layout survives?",r:{best:"Squint at it: hook, time, place. Yes. That works.",good:"Loud from far away, but I can't read what it says.",weak:"Our logo is shouting before the poster says why anyone should care."}},
+  {w:'samira',s:"Make the logo twice as big and add the whole mission statement. It needs to look official.",r:{best:"Hmm. Put like that, I see your point. Let's test both at two schools.",good:"Fine, but I still wonder if it will work. Let's see.",weak:"I can tell neither of us got what we wanted. Let's talk again."}}
+ ],
+ med:[
+  {w:'omar',s:"It just hurts. I don't know how to explain it.",r:{best:"Yeah, exactly. It started near my belly button and moved down here, and it's worse when I move.",weak:"I'm not sure what else to tell you. I just feel awful."}},
+  {w:'nadia',s:"Give me your differential. What could this be, and what would be worst to miss?",ok:'appendicitis',r:{best:"Good. You kept the dangerous one on the list. That's the habit.",weak:"Look again. Ask yourself what would be worst to miss."}},
+  {w:'nadia',s:"Tender in the lower right. The ward is full. What's the next step?",r:{best:"Right. Find out safely and get surgery involved.",good:"Watching can work, but only with a plan and a clear point to act.",weak:"Careful. That could really hurt him."}},
+  {w:'huda',s:"Is it serious? What is going on with my son?",r:{best:"Thank you. I understand. Please keep telling me what happens next.",good:"I... didn't follow all of that. Can you say it more simply?",weak:"Now I'm even more scared."}},
+  {w:'rania',s:"Ow! The tea! It's burning my arm!",r:{best:"Oh, that's already better. Thank you.",weak:"No, that's making it worse! Please!"}}
+ ],
+ tech:[
+  {w:'hala',s:"I've got ten minutes before the next tray, and my hands are full of flour. Ask away.",r:{best:"Yes! That's it. I'm not typing everything twice, no matter how nice the app looks.",weak:"You know my numbers, but do you know how I actually work?"}},
+  {w:'youssef',s:"One sentence. What is the problem? And no solutions hiding inside it.",r:{best:"Person, failure, why it matters. No solution smuggled in.",good:"Possible, but you're asking 25 customers to change a habit.",weak:"That's a solution or a mood, not a problem. Try again."}},
+  {w:'youssef',s:"Sketch the flow. What has to be true before each step can happen?",r:{best:"Every dependency holds. That would not double-book the oven.",good:"Close. One dependency is off, so a bug is hiding in there.",weak:"Several steps are out of order. This would break on day one."}},
+  {w:'hala',s:"I use this for real orders tomorrow morning. What are you testing first?",r:{best:"Voice notes! Half my orders come that way. Good.",good:"Fine, but check the voice notes too. They're half my orders.",weak:"I just need it to work tomorrow. Please."}}
+ ]
+};
+var XPV={best:30,good:20,weak:10};
+var RANKS=[['Curious Rookie',0],['Explorer',80],['Trailblazer',200],['Pathfinder',320]];
+function pav(size){return avatar(store.player,size);}
+function npcBubble(id,text,react,xp){
+  var n=NPC[id];
+  return '<div class="dlg'+(react?' react':'')+'"><span class="portrait">'+avatar(n.a,76)+'</span><div class="bubble"><span class="who">'+esc(n.name)+'<small>'+esc(n.role)+'</small></span><p>“'+esc(text)+'”</p>'+(xp?'<span class="chip best" style="margin-top:8px">+'+xp+' XP</span>':'')+'</div></div>';
+}
+function hud(){return run?'<span class="hud"><span class="av">'+pav(30)+'</span>'+esc(store.player.name)+'<span class="xp">'+run.xp+' XP</span></span>':'';}
+function totalXp(){var t=0;SIMS.forEach(function(s){var r=store.sims[s.id];if(r&&r.done)t+=r.xp||0;});return t;}
+function rankInfo(x){var c=0;for(var i=0;i<RANKS.length;i++){if(x>=RANKS[i][1])c=i;}var nx=RANKS[c+1];return {name:RANKS[c][0],next:nx,pct:nx?(x-RANKS[c][1])/(nx[1]-RANKS[c][1])*100:100};}
+function badgesHtml(){
+  var all=doneCount()===SIMS.length;
+  return '<div class="badges">'+SIMS.map(function(s){
+    var on=store.sims[s.id]&&store.sims[s.id].done;
+    return '<div class="badge'+(on?' on':'')+'" data-t="'+s.t+'"><span class="bi">'+shape(s.shape,22)+'</span>'+BADGE[s.id]+'</div>';
+  }).join('')+'<div class="badge'+(all?' on':'')+'" data-t="media"><span class="bi">'+shape('circle',22)+'</span>Full Circle</div></div>';
+}
+function playerCard(){
+  var x=totalXp(),r=rankInfo(x),p=store.player;
+  return '<section class="pcard"><span class="portrait">'+pav(96)+'</span><div><p class="eyebrow">Your character</p><h3>'+esc(p.name)+'</h3><p class="muted">'+r.name+' · '+x+' XP</p>'+
+   '<div class="xpbar" role="img" aria-label="Progress to next rank"><i style="width:'+r.pct+'%"></i></div>'+
+   '<p class="muted" style="font-size:.85rem;margin-bottom:10px">'+(r.next?(r.next[1]-x)+' XP to '+r.next[0]:'Top rank reached')+'</p>'+
+   '<button class="btn small" data-act="edit">Edit character</button></div>'+badgesHtml()+'</section>';
+}
+function sceneLevel(){
+  var sc=run.sim.scenes[run.i],st=run.st;
+  if(sc.type==='investigate'){var k=sc.items.filter(function(i){return i.key&&st.picked.indexOf(i.id)>-1;}).length;return k>=sc.goodAt?'best':'weak';}
+  if(sc.type==='choose'){var v='weak';sc.options.forEach(function(o){if(o.id===st.picked[0])v=o.verdict;});return v;}
+  if(sc.type==='multi'){return st.picked.indexOf(LINES[run.sim.id][run.i].ok)>-1?'best':'weak';}
+  var ok=ruleScore(sc,st.seq),t=sc.rules.length;return ok===t?'best':(ok>=t-1?'good':'weak');
+}
+function settle(){
+  var l=sceneLevel();run.st.lvl=l;run.st.xp=XPV[l];run.xp+=XPV[l];
+  var hx=document.querySelector('.hud .xp');if(hx)hx.textContent=run.xp+' XP';
+}
+function reactHtml(){
+  var L=LINES[run.sim.id][run.i],st=run.st;
+  return npcBubble(L.w,L.r[st.lvl]||L.r.weak,true,st.xp);
+}
+var cdraft=null;
+function renderCreator(){
+  var first=!store.player;
+  if(!cdraft){var b=store.player||{};cdraft={name:b.name||'',skin:b.skin||SK[1],hair:b.hair||HC[0],style:b.style||'short',top:b.top||OC[0],glasses:!!b.glasses,bg:'#EDEBF7'};}
+  var d=cdraft;
+  function sw(k,arr,label){return '<div class="swrow">'+arr.map(function(c,i){return '<button class="sw" style="background:'+c+'" data-act="cset" data-k="'+k+'" data-v="'+c+'" aria-pressed="'+(d[k]===c)+'" aria-label="'+label+' option '+(i+1)+'"></button>';}).join('')+'</div>';}
+  app.innerHTML='<section class="panel"><div><p class="eyebrow">'+(first?'Step 1':'Your character')+'</p><h2>Create your character</h2><p class="muted" style="margin-top:6px">You play the junior in every simulation. Your name shows up in the dialogue.</p></div>'+
+   '<div class="creator"><div class="preview"><span class="portrait">'+avatar(d,160)+'</span><b id="pv-name">'+esc(d.name||'Your name')+'</b></div><div class="section">'+
+   '<div class="field"><label class="fl" for="c-name">Name or nickname</label><input class="in" id="c-name" maxlength="16" data-cname="1" placeholder="Type a name" autocomplete="off"></div>'+
+   '<div><span class="fl">Skin tone</span>'+sw('skin',SK,'Skin tone')+'</div>'+
+   '<div><span class="fl">Hair</span><div class="swrow">'+STYLES.map(function(s){return '<button class="btn small" data-act="cset" data-k="style" data-v="'+s[0]+'" aria-pressed="'+(d.style===s[0])+'">'+s[1]+'</button>';}).join('')+'</div></div>'+
+   '<div><span class="fl">Hair or scarf colour</span>'+sw('hair',HC,'Colour')+'</div>'+
+   '<div><span class="fl">Outfit</span>'+sw('top',OC,'Outfit')+'</div>'+
+   '<div><span class="fl">Extras</span><button class="btn small" data-act="cset" data-k="glasses" data-v="1" aria-pressed="'+d.glasses+'">Glasses</button></div>'+
+   '<div class="actions"><button class="btn primary" data-act="cstart">'+(first?'Start my journey →':'Save character')+'</button>'+(first?'':'<button class="btn" data-act="hub">Cancel</button>')+'</div></div></div></section>';
+  document.getElementById('c-name').value=d.name;
+}
+
+/* ---------------- STATE & HELPERS ---------------- */
+var app=document.getElementById('app');
+var view={name:'hub'};
+var run=null;
+function byId(id){for(var i=0;i<SIMS.length;i++){if(SIMS[i].id===id)return SIMS[i];}return null;}
+function go(v){view=v;render();try{window.scrollTo({top:0});}catch(e){}}
+function addSignals(list){(list||[]).forEach(function(s){run.signals[s]=(run.signals[s]||0)+1;});}
+function fbHtml(head,body,extra){return '<div class="fb"><h3>'+head+'</h3><p>'+body+'</p>'+(extra||'')+'</div>';}
+function lessonHtml(t){var m=NPC[MENTOR[run.sim.id]];return '<div class="lesson"><span class="mentor">'+avatar(m.a,56)+'</span><div><span class="lh">'+esc(m.name)+' · pro lesson</span><p>'+t+'</p></div></div>';}
+function nextBtn(){
+  var last=run.i>=run.sim.scenes.length-1;
+  return '<div class="actions"><button class="btn primary" data-act="next">'+(last?'See my debrief →':'Next scene →')+'</button></div>';
+}
+function simbar(sim,i){
+  var segs='';for(var k=0;k<sim.scenes.length;k++){segs+='<i class="'+(k<=i?'on':'')+'"></i>';}
+  return '<div class="simbar"><button class="btn small" data-act="hub">← All simulations</button><span class="eco">'+shape(sim.shape,18)+' '+esc(sim.eco)+'</span>'+hud()+'</div><div class="segs" aria-hidden="true">'+segs+'</div>';
+}
+function doneCount(){var n=0;SIMS.forEach(function(s){if(store.sims[s.id]&&store.sims[s.id].done)n++;});return n;}
+
+/* ---------------- HUB ---------------- */
+function renderHub(){
+  var n=doneCount();
+  var dots='';
+  for(var r=0;r<3;r++){for(var c=0;c<4;c++){dots+='<circle cx="'+(214+c*16)+'" cy="'+(196+r*16)+'" r="3" style="fill:var(--f-navy)"/>';}}
+  var cards=SIMS.map(function(s){
+    var done=store.sims[s.id]&&store.sims[s.id].done;
+    return '<article class="sim-card" data-t="'+s.t+'">'+
+      '<div class="band">'+shape(s.shape,30)+'<span>'+esc(s.eco)+'</span></div>'+
+      '<div class="cbody"><h3>'+esc(s.title)+'</h3><p>'+esc(s.hook)+'</p>'+
+      '<div class="pills">'+s.majors.map(function(m){return '<span class="pill">'+esc(m)+'</span>';}).join('')+'</div>'+
+      '<div class="meta"><span>'+s.scenes.length+' scenes · about '+s.mins+' min</span>'+(done?'<span class="chip done">Completed</span>':'')+
+      '<button class="btn primary small" data-act="start" data-id="'+s.id+'">'+(done?'Replay':'Start simulation')+'</button></div></div></article>';
+  }).join('');
+  var prog='';for(var i=0;i<SIMS.length;i++){prog+='<i class="'+((store.sims[SIMS[i].id]&&store.sims[SIMS[i].id].done)?'on':'')+'" data-t="'+SIMS[i].t+'"></i>';}
+  app.innerHTML=
+   (view.flash?'<p class="flash" role="status">'+esc(view.flash)+'</p>':'')+
+   '<section class="hero"><div><p class="eyebrow">Career Lab · Experience</p>'+
+   '<h1>Try the job <span class="hl">before</span> you pick the major.</h1>'+
+   '<p class="muted" style="font-size:1.1rem">Four short simulations, one for each Career Lab ecosystem. Create your character, meet the people in each field, and make the calls they would make. Earn XP and badges as you go. There are no grades, just data about you.</p>'+
+   '<p class="hand">Pick any one to start.</p></div>'+
+   '<svg class="heroart" viewBox="0 0 340 290" role="img" aria-label="Abstract shapes in the BiznBite palette">'+
+   '<circle cx="110" cy="110" r="80" style="fill:var(--f-yellow)"/>'+
+   '<polygon points="190,24 328,24 259,150" style="fill:var(--f-purple)"/>'+
+   '<rect x="38" y="176" width="100" height="100" style="fill:var(--f-navy)"/>'+
+   '<circle cx="262" cy="224" r="42" style="fill:none;stroke:var(--f-blue);stroke-width:18"/>'+
+   '<rect x="150" y="120" width="14" height="14" style="fill:var(--f-blue)" transform="rotate(20 157 127)"/>'+
+   dots+'</svg></section>'+
+   playerCard()+'<div class="progress"><span><b>'+n+' of '+SIMS.length+'</b> fields explored</span><span class="dots">'+prog+'</span></div>'+
+   '<section class="sims">'+cards+'</section>'+
+   '<section class="panel mapcta" style="flex-direction:row"><div><h3>Your Career Map</h3><p class="muted">Every simulation adds to a personal map: what you tried, what gave you energy, what did not. Bring it to the final Career Mapping session.</p></div><button class="btn primary" data-act="map">Open my Career Map</button></section>';
+}
+
+/* ---------------- INTRO ---------------- */
+function renderIntro(){
+  var sim=byId(view.id);
+  app.innerHTML='<section class="panel" data-t="'+sim.t+'">'+
+   '<div class="simbar"><button class="btn small" data-act="hub">← All simulations</button><span class="eco">'+shape(sim.shape,18)+' '+esc(sim.eco)+'</span></div>'+
+   '<div><p class="kicker">Understand</p><h2>'+esc(sim.title)+'</h2></div>'+
+   '<p class="setting">'+sim.intro+'</p>'+
+   '<div class="section"><h3>Meet the cast</h3><div class="cast">'+CAST[sim.id].map(function(id){var n=NPC[id];return '<div class="castc"><span class="portrait">'+avatar(n.a,72)+'</span><b>'+esc(n.name)+'</b><small>'+esc(n.role)+'</small></div>';}).join('')+'<div class="castc"><span class="portrait">'+pav(72)+'</span><b>'+esc(store.player.name)+'</b><small>You, the junior</small></div></div></div>'+
+   '<div class="section"><h3>Before you start: two things people get wrong</h3><div class="facts">'+
+   sim.facts.map(function(f){return '<div class="fact"><span class="tag">Myth</span><p class="myth">'+f.myth+'</p><span class="tag">Reality</span><p>'+f.real+'</p></div>';}).join('')+
+   '</div></div>'+
+   '<p class="muted">'+sim.scenes.length+' scenes, about '+sim.mins+' minutes. Make your calls the way you really would. Nothing is graded, and after each scene you will see how a professional thinks about it.</p>'+
+   '<div class="actions"><button class="btn primary" data-act="begin" data-id="'+sim.id+'">Begin the simulation →</button></div></section>';
+}
+
+/* ---------------- SCENES ---------------- */
+function newState(){return {picked:[],done:false,seq:[]};}
+function renderScene(){
+  var sim=run.sim,sc=sim.scenes[run.i];
+  if(!run.st)run.st=newState();
+  app.innerHTML='<section class="panel" data-t="'+sim.t+'">'+simbar(sim,run.i)+
+   '<div><p class="kicker">Experience · Scene '+(run.i+1)+' of '+sim.scenes.length+'</p><h2>'+sc.title+'</h2></div>'+
+   '<div class="dlg"><span class="portrait">'+pav(76)+'</span><div class="setting"><span class="stag">Scene</span>'+sc.setting+'</div></div>'+
+   npcBubble(LINES[sim.id][run.i].w,LINES[sim.id][run.i].s)+
+   '<p class="task">'+sc.task+'</p><div id="stage" class="section"></div></section>';
+  drawStage();
+}
+function drawStage(){
+  var sc=run.sim.scenes[run.i],st=run.st,el=document.getElementById('stage');
+  if(!el)return;
+  var h='';
+  if(sc.type==='investigate')h=drawInvestigate(sc,st);
+  else if(sc.type==='choose')h=drawChoose(sc,st);
+  else if(sc.type==='multi')h=drawMulti(sc,st);
+  else if(sc.type==='order')h=drawOrder(sc,st);
+  el.innerHTML=h;
+}
+function drawInvestigate(sc,st){
+  var left=sc.limit-st.picked.length;
+  var h='<p class="counter">'+(st.done?'Investigation closed.':'Questions left: <b>'+left+'</b> of '+sc.limit)+'</p><div class="clues">';
+  sc.items.forEach(function(it){
+    var on=st.picked.indexOf(it.id)>-1;
+    if(on){h+='<div class="clue on"><span class="q">'+it.label+'</span><p>'+it.reveal+'</p></div>';}
+    else{h+='<button class="clue" data-act="ask" data-id="'+it.id+'" '+((left<=0||st.done)?'disabled':'')+'><span class="q">'+it.label+'</span><span class="hint">'+(st.done?'Not asked':'Tap to ask')+'</span></button>';}
+  });
+  h+='</div>';
+  if(!st.done){
+    h+='<div class="actions"><button class="btn primary" data-act="done" '+(st.picked.length?'':'disabled')+'>'+(left<=0?'See what a pro makes of this':'I have enough')+'</button></div>';
+  }else{
+    var keys=sc.items.filter(function(i){return i.key&&st.picked.indexOf(i.id)>-1;}).length;
+    var good=keys>=sc.goodAt;
+    var un=sc.items.filter(function(i){return st.picked.indexOf(i.id)<0;});
+    var extra='<div class="more"><p>'+sc.full+'</p></div>';
+    if(un.length){extra+='<div class="more"><h4>What you did not ask about</h4><ul>'+un.map(function(i){return '<li><b>'+i.label+'</b> '+i.reveal+'</li>';}).join('')+'</ul></div>';}
+    h+=reactHtml()+fbHtml(good?sc.goodHead:sc.lowHead,good?sc.goodBody:sc.lowBody,extra)+lessonHtml(sc.lesson)+nextBtn();
+  }
+  return h;
+}
+function drawChoose(sc,st){
+  var h='';
+  if(!st.done){
+    h+='<div class="opts">'+sc.options.map(function(o){
+      return '<button class="opt" data-act="choose" data-id="'+o.id+'">'+(o.visual?MINI[o.visual]:'')+'<div><span class="lab">'+o.label+'</span></div></button>';
+    }).join('')+'</div>';
+  }else{
+    h+=reactHtml()+'<div class="opts">'+sc.options.map(function(o){
+      var chosen=st.picked[0]===o.id;
+      return '<div class="res'+(chosen?' chosen':'')+'">'+(o.visual?MINI[o.visual]:'')+'<div><div class="chips"><span class="chip '+o.verdict+'">'+VERDICT[o.verdict]+'</span>'+(chosen?'<span class="chip you">Your call</span>':'')+'</div><span class="lab">'+o.label+'</span><p>'+o.fb+'</p></div></div>';
+    }).join('')+'</div>'+lessonHtml(sc.lesson)+nextBtn();
+  }
+  return h;
+}
+function costOf(sc,ids){var t=0;ids.forEach(function(id){sc.options.forEach(function(o){if(o.id===id)t+=(o.cost||0);});});return t;}
+function drawMulti(sc,st){
+  var used=costOf(sc,st.picked),h='';
+  if(sc.budget){
+    h+='<div class="budget"><b>'+used.toLocaleString()+' / '+sc.budget.toLocaleString()+' '+sc.unit+'</b><div class="bar"><i style="width:'+Math.min(100,used/sc.budget*100)+'%"></i></div><span class="muted">'+(sc.budget-used).toLocaleString()+' left</span></div>';
+  }else if(!st.done){h+='<p class="counter">Select all that apply.</p>';}
+  if(!st.done){
+    h+='<div class="opts">'+sc.options.map(function(o){
+      var on=st.picked.indexOf(o.id)>-1;
+      var over=sc.budget&&!on&&(used+(o.cost||0)>sc.budget);
+      return '<button class="opt'+(on?' sel':'')+'" data-act="tog" data-id="'+o.id+'" aria-pressed="'+on+'" '+(over?'disabled':'')+'><span class="box">'+(on?'✓':'')+'</span><div><span class="lab">'+o.label+'</span></div>'+(o.cost?'<span class="cost">'+o.cost.toLocaleString()+' '+sc.unit+'</span>':'')+'</button>';
+    }).join('')+'</div><div class="actions"><button class="btn primary" data-act="lock" '+(st.picked.length?'':'disabled')+'>'+(sc.budget?'Lock in my plan':'Lock in my list')+'</button></div>';
+  }else{
+    var r=sc.resolve(st.picked);
+    h+=reactHtml()+fbHtml(r.head,r.body)+'<div class="opts">'+sc.options.map(function(o){
+      var on=st.picked.indexOf(o.id)>-1;
+      return '<div class="res'+(on?' chosen':'')+'"><div><div class="chips"><span class="chip '+o.tag.k+'">'+o.tag.t+'</span>'+(on?'<span class="chip you">You picked this</span>':'')+'</div><span class="lab">'+o.label+(o.cost?' ('+o.cost.toLocaleString()+' '+sc.unit+')':'')+'</span><p>'+o.fb+'</p></div></div>';
+    }).join('')+'</div>'+lessonHtml(sc.lesson)+nextBtn();
+  }
+  return h;
+}
+function ruleScore(sc,seq){
+  var pos=function(id){return seq.indexOf(id);},ok=0;
+  sc.rules.forEach(function(r){if(pos(r[0])<pos(r[1]))ok++;});
+  return ok;
+}
+function drawOrder(sc,st){
+  var rem=sc.pool.filter(function(id){return st.seq.indexOf(id)<0;});
+  var h='<div class="orderwrap"><div><h4>Steps to place</h4><div class="opts">'+
+   (rem.length?rem.map(function(id){return '<button class="opt" data-act="seqadd" data-id="'+id+'" '+(st.done?'disabled':'')+'><div><span class="lab">'+sc.steps[id]+'</span></div></button>';}).join(''):'<div class="empty">All steps placed.</div>')+
+   '</div></div><div><h4>Your flow</h4>'+
+   (st.seq.length?'<ol class="seq">'+st.seq.map(function(id){return '<li><button class="opt" data-act="seqrm" data-id="'+id+'" '+(st.done?'disabled':'')+'><div><span class="lab">'+sc.steps[id]+'</span></div></button></li>';}).join('')+'</ol>':'<div class="empty">Tap a step on the left to start. Tap a placed step to take it back.</div>')+
+   '</div></div>';
+  if(!st.done){
+    h+='<div class="actions"><button class="btn primary" data-act="check" '+(rem.length?'disabled':'')+'>Check my flow</button><button class="btn" data-act="seqreset" '+(st.seq.length?'':'disabled')+'>Start over</button></div>';
+  }else{
+    var ok=ruleScore(sc,st.seq),total=sc.rules.length;
+    var head=ok===total?'That flow holds together.':(ok>=total-1?'Close. One dependency is off.':'Some steps are out of order.');
+    var pos=function(id){return st.seq.indexOf(id);};
+    var rules='<div class="more"><h4>The four dependencies</h4><ul>'+sc.rules.map(function(r){
+      var good=pos(r[0])<pos(r[1]);
+      return '<li class="rule '+(good?'ok':'no')+'"><b>'+(good?'Holds:':'Broken:')+'</b><span>'+sc.steps[r[0]]+' comes before '+sc.steps[r[1]].charAt(0).toLowerCase()+sc.steps[r[1]].slice(1)+'. '+r[2]+'</span></li>';
+    }).join('')+'</ul></div>';
+    var canon='<div class="more"><h4>One solid flow</h4><ol style="margin:0;padding-left:1.2em">'+sc.canon.map(function(id){return '<li>'+sc.steps[id]+'</li>';}).join('')+'</ol></div>';
+    h+=reactHtml()+fbHtml(head,ok+' of '+total+' dependencies hold in your flow.',rules+canon)+lessonHtml(sc.lesson)+nextBtn();
+  }
+  return h;
+}
+
+/* ---------------- END / DEBRIEF ---------------- */
+function renderEnd(){
+  var sim=run.sim,d=run.draft;
+  var sigs=Object.keys(run.signals).sort(function(a,b){return run.signals[b]-run.signals[a];});
+  app.innerHTML='<section class="panel" data-t="'+sim.t+'">'+
+   '<div class="simbar"><button class="btn small" data-act="hub">← All simulations</button><span class="eco">'+shape(sim.shape,18)+' '+esc(sim.eco)+'</span></div>'+
+   '<div><p class="kicker">Debrief</p><h2>'+esc(sim.title)+': what did you learn about you?</h2></div>'+
+   '<div class="reward"><span class="portrait">'+pav(64)+'</span><div><span class="hand">Quest complete!</span><b>+'+run.xp+' XP</b> earned in this simulation.</div><div class="badge on" data-t="'+sim.t+'"><span class="bi">'+shape(sim.shape,22)+'</span>'+BADGE[sim.id]+'</div></div>'+
+   npcBubble(MENTOR[sim.id],BYE[sim.id].replace('{n}',store.player.name))+
+   '<div class="section"><h3>What showed up in how you worked</h3><div class="sigs">'+
+   (sigs.length?sigs.map(function(s){return '<span class="chip you">'+SIGNAL[s]+' ×'+run.signals[s]+'</span>';}).join(''):'<span class="muted">No clear pattern this time.</span>')+
+   '</div><p class="muted">These are data points from one short session, not a verdict. Treat them as questions to explore.</p></div>'+
+   '<div class="section"><h3>How did it feel?</h3><div class="three" id="energy">'+
+   [3,2,1].map(function(k){return '<button class="opt'+(d.energy===k?' sel':'')+'" data-act="energy" data-v="'+k+'" aria-pressed="'+(d.energy===k)+'"><div><span class="lab">'+ENERGY[k]+'</span></div></button>';}).join('')+'</div></div>'+
+   '<div class="field"><label class="fl" for="f-hard">What was hard?</label><textarea id="f-hard" data-field="hard" placeholder="Which part made you hesitate or feel stuck?"></textarea></div>'+
+   '<div class="field"><label class="fl" for="f-nat">What came naturally?</label><textarea id="f-nat" data-field="natural" placeholder="Which part felt easy, or fun?"></textarea></div>'+
+   '<div class="section"><h3>The journey into this field</h3><ol class="journey">'+sim.journey.map(function(j){return '<li><span>'+j+'</span></li>';}).join('')+'</ol><p class="note">'+sim.jnote+'</p></div>'+
+   '<div class="section"><h3>Your one-paragraph take</h3><div class="three" id="lean">'+
+   ['yes','unsure','no'].map(function(k){return '<button class="opt'+(d.lean===k?' sel':'')+'" data-act="lean" data-v="'+k+'" aria-pressed="'+(d.lean===k)+'"><div><span class="lab">'+LEAN[k]+'</span></div></button>';}).join('')+'</div>'+
+   '<label class="fl" for="f-why" style="margin-top:6px">Based on what I explored, this field is / isn\'t for me because…</label><textarea id="f-why" data-field="why"></textarea></div>'+
+   '<p class="note">If you dreaded this simulation, you have not failed. You have learned something genuinely useful about yourself, and that is a valid outcome.</p>'+
+   '<div class="actions"><button class="btn primary" data-act="finish">Save to my Career Map</button></div></section>';
+  document.getElementById('f-hard').value=d.hard;
+  document.getElementById('f-nat').value=d.natural;
+  document.getElementById('f-why').value=d.why;
+}
+
+/* ---------------- CAREER MAP ---------------- */
+function sigSummary(sigs){
+  var k=Object.keys(sigs||{}).sort(function(a,b){return sigs[b]-sigs[a];}).slice(0,3);
+  return k.length?k.map(function(s){return SIGNAL[s];}).join(', '):'No clear pattern';
+}
+function mapText(){
+  var out=['CAREER MAP: '+(store.player?store.player.name:'Explorer')+' (Bizn Bite Career Lab)','Rank: '+rankInfo(totalXp()).name+', '+totalXp()+' XP',''];
+  SIMS.forEach(function(s){
+    var r=store.sims[s.id];
+    out.push(s.eco.toUpperCase());
+    if(!r||!r.done){out.push('Not explored yet.','');return;}
+    out.push('Energy: '+ENERGY[r.energy]);
+    out.push('What showed up: '+sigSummary(r.signals));
+    if(r.hard)out.push('What was hard: '+r.hard);
+    if(r.natural)out.push('What came naturally: '+r.natural);
+    out.push('My take ('+(LEAN[r.lean]||'no lean chosen')+'): '+(r.why||''));
+    out.push('');
+  });
+  out.push('Next step I will take: '+(store.map.next||''));
+  out.push('A question I still have: '+(store.map.question||''));
+  return out.join('\n');
+}
+function renderMap(){
+  var done=SIMS.filter(function(s){return store.sims[s.id]&&store.sims[s.id].done;});
+  var agg={};
+  done.forEach(function(s){var sg=store.sims[s.id].signals||{};Object.keys(sg).forEach(function(k){agg[k]=(agg[k]||0)+sg[k];});});
+  var aggKeys=Object.keys(agg).sort(function(a,b){return agg[b]-agg[a];});
+  var insight='Finish a simulation to see your first data point.';
+  if(done.length){
+    var mx=Math.max.apply(null,done.map(function(s){return store.sims[s.id].energy;}));
+    var top=done.filter(function(s){return store.sims[s.id].energy===mx;}).map(function(s){return s.eco;});
+    insight='Most energy so far: '+top.join(' and ')+'. Energy on one afternoon is a clue, not a verdict. Explore the rest before you decide anything.';
+  }
+  var rows=SIMS.map(function(s){
+    var r=store.sims[s.id];var has=r&&r.done;
+    return '<div class="erow" data-t="'+s.t+'"><span>'+esc(s.eco)+'</span><div class="ebar"><i style="width:'+(has?r.energy/3*100:0)+'%"></i></div><span><b>'+(has?ENERGY[r.energy]:'Not explored')+'</b></span></div>';
+  }).join('');
+  var cards=SIMS.map(function(s){
+    var r=store.sims[s.id];
+    if(!r||!r.done){
+      return '<article class="mcard" data-t="'+s.t+'"><div class="band">'+shape(s.shape,22)+'<span>'+esc(s.eco)+'</span></div><div class="cbody"><p class="muted">Not explored yet.</p><div class="actions"><button class="btn small primary" data-act="start" data-id="'+s.id+'">Start simulation</button></div></div></article>';
+    }
+    return '<article class="mcard" data-t="'+s.t+'"><div class="band">'+shape(s.shape,22)+'<span>'+esc(s.eco)+'</span></div><div class="cbody"><dl>'+
+     '<div><dt>Energy</dt><dd>'+ENERGY[r.energy]+'</dd></div>'+
+     '<div><dt>What showed up</dt><dd>'+esc(sigSummary(r.signals))+'</dd></div>'+
+     (r.hard?'<div><dt>What was hard</dt><dd>'+esc(r.hard)+'</dd></div>':'')+
+     (r.natural?'<div><dt>What came naturally</dt><dd>'+esc(r.natural)+'</dd></div>':'')+
+     '<div><dt>My take'+(r.lean?' · '+LEAN[r.lean]:'')+'</dt><dd>'+(r.why?esc(r.why):'<span class="muted">Not written yet.</span>')+'</dd></div></dl>'+
+     '<div class="actions"><button class="btn small" data-act="start" data-id="'+s.id+'">Replay</button></div></div></article>';
+  }).join('');
+  app.innerHTML='<section class="panel">'+
+   '<div class="dlg" style="align-items:center"><span class="portrait">'+pav(72)+'</span><div><p class="eyebrow">Career Lab · Final session</p><h2>'+esc(store.player.name)+'’s Career Map</h2><p class="muted" style="margin-top:6px">What you tried, what gave you energy, and what did not. It is saved in this browser on this device.</p></div></div>'+
+   '<div class="section"><h3>Badges</h3>'+badgesHtml()+'</div>'+
+   '<div class="section"><h3>Where your energy went</h3>'+rows+'<p class="note">'+esc(insight)+'</p></div>'+
+   '<div class="section"><h3>Patterns across fields</h3><div class="sigs">'+(aggKeys.length?aggKeys.map(function(k){return '<span class="chip good">'+SIGNAL[k]+' ×'+agg[k]+'</span>';}).join(''):'<span class="muted">Complete a simulation to see which ways of working keep showing up.</span>')+'</div></div>'+
+   '<div class="mapgrid">'+cards+'</div>'+
+   '<div class="field"><label class="fl" for="m-next">The next step I will take</label><textarea id="m-next" data-mfield="next" placeholder="Talk to someone in this field, try a small project, read about a degree…"></textarea></div>'+
+   '<div class="field"><label class="fl" for="m-q">A question I still have</label><textarea id="m-q" data-mfield="question"></textarea></div>'+
+   '<div class="actions"><button class="btn primary" data-act="copy">Copy my Career Map</button><button class="btn" data-act="reset" id="reset-btn">Clear my Career Map</button></div>'+
+   '<div id="copyout" class="section" hidden><p class="muted">Your browser blocked automatic copying. Select the text below and copy it.</p><textarea id="copytext" readonly style="min-height:220px"></textarea></div>'+
+   '<p id="copystatus" class="muted" role="status"></p></section>';
+  document.getElementById('m-next').value=store.map.next||'';
+  document.getElementById('m-q').value=store.map.question||'';
+}
+
+/* ---------------- RENDER + EVENTS ---------------- */
+function render(){
+  if(!store.player&&view.name!=='create'){view={name:'create'};}
+  document.getElementById('nav-hub').classList.toggle('on',view.name==='hub'||view.name==='intro'||view.name==='scene'||view.name==='end');
+  document.getElementById('nav-map').classList.toggle('on',view.name==='map');
+  if(view.name==='hub')renderHub();
+  else if(view.name==='intro')renderIntro();
+  else if(view.name==='scene')renderScene();
+  else if(view.name==='end')renderEnd();
+  else if(view.name==='map')renderMap();
+  else if(view.name==='create')renderCreator();
+}
+
+var resetArmed=false;
+document.querySelector('.wrap').addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');
+  if(!el||el.disabled)return;
+  var a=el.dataset.act,id=el.dataset.id;
+  var sc=(run&&view.name==='scene')?run.sim.scenes[run.i]:null,st=run?run.st:null;
+  if(a==='hub'){cdraft=null;go({name:'hub'});}
+  else if(a==='cset'){
+    var ck=el.dataset.k;
+    if(ck==='glasses')cdraft.glasses=!cdraft.glasses;else cdraft[ck]=el.dataset.v;
+    renderCreator();
+  }
+  else if(a==='cstart'){
+    store.player={name:(cdraft.name||'').trim()||'Rookie',skin:cdraft.skin,hair:cdraft.hair,style:cdraft.style,top:cdraft.top,glasses:cdraft.glasses,bg:'#EDEBF7'};
+    save();cdraft=null;go({name:'hub'});
+  }
+  else if(a==='edit'){cdraft=null;go({name:'create'});}
+  else if(a==='map'){resetArmed=false;go({name:'map'});}
+  else if(a==='start'){go({name:'intro',id:id});}
+  else if(a==='begin'){
+    var sim=byId(id),prev=store.sims[id]||{};
+    run={sim:sim,i:0,xp:0,signals:{},st:null,draft:{energy:prev.energy||null,hard:prev.hard||'',natural:prev.natural||'',lean:prev.lean||'',why:prev.why||''}};
+    go({name:'scene'});
+  }
+  else if(a==='ask'){if(st.picked.length<sc.limit&&st.picked.indexOf(id)<0){st.picked.push(id);drawStage();}}
+  else if(a==='done'){
+    st.done=true;
+    sc.items.forEach(function(it){if(st.picked.indexOf(it.id)>-1)addSignals(it.signals);});
+    settle();
+    drawStage();
+  }
+  else if(a==='choose'){
+    st.picked=[id];st.done=true;
+    sc.options.forEach(function(o){if(o.id===id)addSignals(o.signals);});
+    settle();
+    drawStage();
+  }
+  else if(a==='tog'){
+    var ix=st.picked.indexOf(id);
+    if(ix>-1)st.picked.splice(ix,1);else st.picked.push(id);
+    drawStage();
+  }
+  else if(a==='lock'){
+    st.done=true;
+    sc.options.forEach(function(o){if(st.picked.indexOf(o.id)>-1)addSignals(o.signals);});
+    settle();
+    drawStage();
+  }
+  else if(a==='seqadd'){if(st.seq.indexOf(id)<0){st.seq.push(id);drawStage();}}
+  else if(a==='seqrm'){var j=st.seq.indexOf(id);if(j>-1){st.seq.splice(j,1);drawStage();}}
+  else if(a==='seqreset'){st.seq=[];drawStage();}
+  else if(a==='check'){
+    st.done=true;
+    var ok=ruleScore(sc,st.seq);
+    if(ok>=sc.rules.length-1)addSignals(['systems']);
+    if(ok===sc.rules.length)addSignals(['analytical']);
+    settle();
+    drawStage();
+  }
+  else if(a==='next'){
+    if(run.i<run.sim.scenes.length-1){run.i++;run.st=null;go({name:'scene'});}
+    else{go({name:'end'});}
+  }
+  else if(a==='energy'){
+    run.draft.energy=parseInt(el.dataset.v,10);
+    document.querySelectorAll('#energy .opt').forEach(function(b){var on=parseInt(b.dataset.v,10)===run.draft.energy;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});
+  }
+  else if(a==='lean'){
+    run.draft.lean=el.dataset.v;
+    document.querySelectorAll('#lean .opt').forEach(function(b){var on=b.dataset.v===run.draft.lean;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});
+  }
+  else if(a==='finish'){
+    var d=run.draft;
+    if(!d.energy){
+      var box=document.getElementById('energy');
+      if(box){box.scrollIntoView({block:'center'});}
+      var lab=document.querySelector('#energy').previousElementSibling;
+      if(lab)lab.textContent='How did it feel? Pick one before you save.';
+      return;
+    }
+    var wasAll=doneCount()===SIMS.length;
+    store.sims[run.sim.id]={done:true,xp:run.xp,signals:run.signals,energy:d.energy,hard:d.hard,natural:d.natural,lean:d.lean,why:d.why,at:Date.now()};
+    save();
+    var fl='Quest complete! +'+run.xp+' XP and the '+BADGE[run.sim.id]+' badge. It is on your Career Map now.';
+    if(doneCount()===SIMS.length&&!wasAll)fl+=' Full Circle unlocked: you have tried all four fields.';
+    run=null;
+    go({name:'hub',flash:fl});
+  }
+  else if(a==='copy'){
+    var text=mapText(),status=document.getElementById('copystatus');
+    var fallback=function(){
+      var out=document.getElementById('copyout');out.hidden=false;
+      var ta=document.getElementById('copytext');ta.value=text;ta.focus();ta.select();
+      status.textContent='';
+    };
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(function(){status.textContent='Copied. Paste it anywhere you like.';},fallback);
+      }else{fallback();}
+    }catch(err){fallback();}
+  }
+  else if(a==='reset'){
+    if(!resetArmed){resetArmed=true;el.textContent='Click again to clear everything';}
+    else{store={sims:{},map:{next:'',question:''},player:store.player};save();resetArmed=false;go({name:'map'});}
+  }
+});
+document.querySelector('.wrap').addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.cname){if(cdraft)cdraft.name=t.value;var pn=document.getElementById('pv-name');if(pn)pn.textContent=t.value||'Your name';}
+  else if(t.dataset&&t.dataset.field&&run){run.draft[t.dataset.field]=t.value;}
+  else if(t.dataset&&t.dataset.mfield){store.map[t.dataset.mfield]=t.value;save();}
+});
+render();
+})();
+</script>
+
+</body></html>
